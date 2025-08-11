@@ -105,42 +105,51 @@ router.get('/nearby-users', auth, async (req, res) => {
     const userLat = currentUser.location.coordinates.latitude;
     const userLng = currentUser.location.coordinates.longitude;
     
-    // Find users within radius using MongoDB geospatial query
-    const nearbyUsers = await User.aggregate([
-      {
-        $geoNear: {
-          near: {
-            type: 'Point',
-            coordinates: [userLng, userLat]
-          },
-          distanceField: 'distance',
-          maxDistance: parseInt(radius),
-          spherical: true,
-          query: {
-            _id: { $ne: req.user.id }, // Exclude current user
-            'location.coordinates': { $exists: true }
-          }
-        }
-      },
-      {
-        $project: {
-          username: 1,
-          fullName: 1,
-          profilePicture: 1,
-          'location.coordinates': 1,
-          'location.accuracy': 1,
-          'location.lastLocationUpdate': 1,
-          distance: 1
-        }
-      },
-      { $limit: 50 } // Limit results to prevent overload
-    ]);
+    // Find nearby users using simple distance calculation since we don't have GeoJSON format
+    const allUsers = await User.find({
+      _id: { $ne: req.user.id },
+      'location.coordinates.latitude': { $exists: true },
+      'location.coordinates.longitude': { $exists: true }
+    }).select('username firstName lastName avatar location createdAt').limit(50);
+    
+    // Calculate distances and filter by radius
+    const nearbyUsers = allUsers
+      .map(user => {
+        const lat1 = userLat;
+        const lng1 = userLng;
+        const lat2 = user.location.coordinates.latitude;
+        const lng2 = user.location.coordinates.longitude;
+        
+        // Haversine formula for distance calculation
+        const R = 6371000; // Earth radius in meters
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                 Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                 Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        const distance = R * c;
+        
+        return {
+          _id: user._id,
+          username: user.username,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          fullName: `${user.firstName} ${user.lastName}`,
+          avatar: user.avatar,
+          location: user.location,
+          distance: Math.round(distance)
+        };
+      })
+      .filter(user => user.distance <= parseInt(radius))
+      .sort((a, b) => a.distance - b.distance);
     
     res.json({
       success: true,
       nearbyUsers,
       totalFound: nearbyUsers.length,
-      searchRadius: radius
+      searchRadius: parseInt(radius),
+      userLocation: { latitude: userLat, longitude: userLng }
     });
     
   } catch (error) {

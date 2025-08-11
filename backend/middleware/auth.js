@@ -3,45 +3,49 @@ const User = require('../models/User');
 
 const auth = async (req, res, next) => {
     try {
-        const token = req.header('Authorization')?.replace('Bearer ', '');
+        let user = null;
+        let userId = null;
+
+        // Try JWT token first
+        const token = req.header('Authorization')?.replace('Bearer ', '') || req.cookies?.token;
         
-        if (!token) {
+        if (token) {
+            try {
+                const decoded = jwt.verify(token, process.env.JWT_SECRET);
+                userId = decoded.userId;
+            } catch (jwtError) {
+                console.log('JWT verification failed:', jwtError.message);
+            }
+        }
+        
+        // Try session authentication
+        if (!userId && req.session && req.session.userId) {
+            userId = req.session.userId;
+            console.log('Using session authentication for user:', userId);
+        }
+        
+        // If no authentication method worked
+        if (!userId) {
             return res.status(401).json({
                 success: false,
-                error: 'Không có token xác thực'
+                error: 'Không có token xác thực hoặc session'
             });
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        
         // Find user and attach to request
-        const user = await User.findById(decoded.userId).select('-password');
+        user = await User.findById(userId).select('-password');
         if (!user) {
             return res.status(401).json({
                 success: false,
-                error: 'Token không hợp lệ - người dùng không tồn tại'
+                error: 'Người dùng không tồn tại'
             });
         }
 
-        req.user = user;
+        req.user = { id: user._id, userId: user._id, ...user.toObject() };
         next();
     } catch (error) {
         console.error('Auth middleware error:', error);
         
-        if (error.name === 'JsonWebTokenError') {
-            return res.status(401).json({
-                success: false,
-                error: 'Token không hợp lệ'
-            });
-        }
-        
-        if (error.name === 'TokenExpiredError') {
-            return res.status(401).json({
-                success: false,
-                error: 'Token đã hết hạn'
-            });
-        }
-
         res.status(500).json({
             success: false,
             error: 'Lỗi server khi xác thực'

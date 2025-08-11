@@ -153,6 +153,28 @@ function handleLogout() {
     }
 }
 
+// Handle location success callback
+function handleLocationSuccess(position, isInitial = false) {
+    if (!position || !position.coords) return;
+    
+    const { latitude, longitude, accuracy } = position.coords;
+    
+    // Update map view and marker
+    if (map) {
+        map.setView([latitude, longitude], isInitial ? 17 : map.getZoom());
+        addUserMarker(latitude, longitude, accuracy);
+    }
+    
+    // Update status
+    const statusMsg = `📍 Vị trí: ${getAccuracyDescription(accuracy)} (±${accuracy.toFixed(1)}m)`;
+    showLocationStatus(statusMsg, accuracy <= 10 ? 'success' : 'warning');
+    
+    // Update location on server
+    updateLocationOnServer(position);
+    
+    console.log('📍 Location updated:', { latitude, longitude, accuracy });
+}
+
 // --- Map Initialization ---
 async function initializeMap() {
     try {
