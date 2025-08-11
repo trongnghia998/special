@@ -1,0 +1,233 @@
+<!DOCTYPE     <!-- Font Awesome - Local with emoji fallback -->
+    <link rel="stylesheet" href="/assets/css/fontawesome.css">
+    <link rel="stylesheet" href="/assets/css/simple-icons.css">ml>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám Phá - Cosmic Social Network</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome - Local -->
+    <link rel="stylesheet" href="assets/css/fontawesome.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="discovery.css">
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="min-h-screen text-white overflow-x-hidden">
+    <!-- Three.js Background -->
+    <canvas id="bg-canvas" class="fixed inset-0 -z-10"></canvas>
+    
+    <!-- Navigation -->
+    <nav class="bg-gray-900/80 backdrop-blur-lg border-b border-gray-700/50 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-8">
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-600 bg-clip-text text-transparent">
+                        Cosmic
+                    </h1>
+                    
+                    <div class="hidden md:flex items-center gap-6">
+                        <a href="home.html" class="flex items-center gap-2 text-gray-300 hover:text-white transition-colors">
+                            <i class="fas fa-home"></i>Trang chủ
+                        </a>
+                        <a href="discovery.html" class="flex items-center gap-2 text-blue-400 hover:text-blue-300 transition-colors">
+                            <i class="fas fa-compass"></i>Khám phá
+                        </a>
+                        <a href="messages-new.html" class="flex items-center gap-2 text-gray-300 hover:text-white transition-colors">
+                            <i class="fas fa-envelope"></i>Tin nhắn
+                        </a>
+                        <a href="calls.html" class="flex items-center gap-2 text-gray-300 hover:text-white transition-colors">
+                            <i class="fas fa-phone"></i>Cuộc gọi
+                        </a>
+                        <a href="maps.html" class="flex items-center gap-2 text-gray-300 hover:text-white transition-colors">
+                            <i class="fas fa-map"></i>Bản đồ
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button id="notifications-btn" class="relative p-2 text-gray-300 hover:text-white transition-colors">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span id="notification-count" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full px-2 py-1 min-w-[20px] text-center">0</span>
+                        </button>
+                        
+                        <!-- Notifications Dropdown -->
+                        <div id="notifications-dropdown" class="hidden absolute right-0 top-full mt-2 w-80 bg-gray-800 border border-gray-700/50 rounded-lg py-2 z-50 max-h-96 overflow-y-auto">
+                            <div class="px-4 py-2 border-b border-gray-700/50">
+                                <h3 class="font-semibold">Thông báo</h3>
+                            </div>
+                            <div id="notifications-list">
+                                <div class="px-4 py-8 text-center text-gray-400">
+                                    <i class="fas fa-bell-slash text-4xl mb-2"></i>
+                                    <p>Không có thông báo mới</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- User Menu -->
+                    <div class="relative">
+                        <button class="flex items-center gap-2 p-2 hover:bg-gray-800/50 rounded-lg transition-colors" onclick="toggleUserMenu()">
+                            <img id="nav-user-avatar" src="/assets/images/default-avatar.png" alt="Avatar" class="w-8 h-8 rounded-full">
+                            <span id="nav-username" class="hidden md:block">Người dùng</span>
+                            <i class="fas fa-chevron-down text-sm"></i>
+                        </button>
+                        
+                        <div id="user-menu" class="hidden absolute right-0 top-full mt-2 bg-gray-800 border border-gray-700/50 rounded-lg py-2 w-48 z-50">
+                            <a href="profile.html" class="block px-4 py-2 text-gray-300 hover:bg-gray-700 transition-colors">
+                                <i class="fas fa-user mr-2"></i>Hồ sơ
+                            </a>
+                            <a href="settings.html" class="block px-4 py-2 text-gray-300 hover:bg-gray-700 transition-colors">
+                                <i class="fas fa-cog mr-2"></i>Cài đặt
+                            </a>
+                            <hr class="my-2 border-gray-700">
+                            <button onclick="logout()" class="w-full text-left px-4 py-2 text-red-400 hover:bg-gray-700 transition-colors">
+                                <i class="fas fa-sign-out-alt mr-2"></i>Đăng xuất
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="flex-1 py-8">
+        <div class="container mx-auto px-6 py-8 max-w-6xl">
+            <h1 class="text-4xl font-bold text-center mb-8 bg-gradient-to-r from-purple-400 to-pink-600 bg-clip-text text-transparent">
+                Khám Phá Thế Giới Cosmic
+            </h1>
+            
+            <div class="grid lg:grid-cols-4 gap-8">
+                <!-- Main Discovery Area -->
+                <div class="lg:col-span-3 space-y-8">
+                    <!-- Search Section -->
+                    <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl p-6 border border-gray-700/50">
+                        <h2 class="text-xl font-semibold mb-4 text-white flex items-center gap-2">
+                            <i class="fas fa-search text-purple-400"></i>
+                            Tìm kiếm bạn bè
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <div class="relative">
+                                <input type="text" id="user-search" placeholder="Tìm theo tên hoặc email..." 
+                                       class="w-full bg-gray-700/50 rounded-lg px-4 py-3 pl-12 text-white placeholder-gray-400 border border-gray-600/50 focus:border-purple-400 focus:outline-none">
+                                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                            
+                            <div class="flex gap-2 flex-wrap">
+                                <button class="filter-btn active px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors" data-filter="all">
+                                    Tất cả
+                                </button>
+                                <button class="filter-btn px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors" data-filter="online">
+                                    Đang online
+                                </button>
+                                <button class="filter-btn px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors" data-filter="mutual">
+                                    Bạn chung
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Search Results -->
+                    <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl p-6 border border-gray-700/50">
+                        <h2 class="text-xl font-semibold mb-4 text-white">Kết quả tìm kiếm</h2>
+                        
+                        <div id="search-results" class="space-y-4">
+                            <!-- Search results will be populated here -->
+                            <div class="text-center py-12 text-gray-400">
+                                <i class="fas fa-user-friends text-6xl mb-4"></i>
+                                <h3 class="text-xl font-semibold mb-2">Tìm kiếm người dùng</h3>
+                                <p>Nhập tên hoặc email để tìm kiếm bạn bè mới</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Suggested Friends -->
+                    <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl p-6 border border-gray-700/50">
+                        <h2 class="text-xl font-semibold mb-4 text-white flex items-center gap-2">
+                            <i class="fas fa-users text-green-400"></i>
+                            Gợi ý kết bạn
+                        </h2>
+                        
+                        <div id="suggested-friends" class="grid md:grid-cols-2 gap-4">
+                            <!-- Suggested friends will be populated here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Friend Requests -->
+                    <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl p-6 border border-gray-700/50">
+                        <h3 class="text-xl font-semibold mb-4 text-white flex items-center justify-between">
+                            <span class="flex items-center gap-2">
+                                <i class="fas fa-user-plus text-orange-400"></i>
+                                Lời mời kết bạn
+                            </span>
+                            <span id="friend-requests-count" class="bg-orange-500 text-white text-xs rounded-full px-2 py-1 min-w-[20px] text-center">0</span>
+                        </h3>
+                        
+                        <div id="friend-requests" class="space-y-3">
+                            <!-- Friend requests will be populated here -->
+                            <div class="text-center py-8 text-gray-400">
+                                <i class="fas fa-inbox text-3xl mb-2"></i>
+                                <p class="text-sm">Không có lời mời nào</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- My Friends -->
+                    <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl p-6 border border-gray-700/50">
+                        <h3 class="text-xl font-semibold mb-4 text-white flex items-center justify-between">
+                            <span class="flex items-center gap-2">
+                                <i class="fas fa-heart text-red-400"></i>
+                                Bạn bè
+                            </span>
+                            <span id="friends-count" class="bg-red-500 text-white text-xs rounded-full px-2 py-1 min-w-[20px] text-center">0</span>
+                        </h3>
+                        
+                        <div id="friends-list" class="space-y-3">
+                            <!-- Friends will be populated here -->
+                            <div class="text-center py-8 text-gray-400">
+                                <i class="fas fa-user-friends text-3xl mb-2"></i>
+                                <p class="text-sm">Chưa có bạn bè nào</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Online Users -->
+                    <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl p-6 border border-gray-700/50">
+                        <h3 class="text-xl font-semibold mb-4 text-white flex items-center gap-2">
+                            <i class="fas fa-circle text-green-500"></i>
+                            Đang hoạt động
+                        </h3>
+                        
+                        <div id="online-users" class="space-y-3">
+                            <!-- Online users will be populated here -->
+                            <div class="text-center py-8 text-gray-400">
+                                <i class="fas fa-wifi text-3xl mb-2"></i>
+                                <p class="text-sm">Không ai online</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Scripts -->
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/socket.js"></script>
+    <script src="/assets/js/friends.js"></script>
+    <script src="discovery.js"></script>
+</body>
+</html>

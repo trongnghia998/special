@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Logout - Cosmic Social</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            background: #1a1a1a; 
+            color: white; 
+        }
+        button { 
+            padding: 15px 30px; 
+            margin: 10px; 
+            cursor: pointer; 
+            background: #4F46E5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #3730A3;
+        }
+        .logout-btn {
+            background: #DC2626;
+        }
+        .logout-btn:hover {
+            background: #B91C1C;
+        }
+        #status { 
+            margin: 20px 0; 
+            padding: 20px; 
+            background: #333; 
+            border-radius: 8px; 
+            border-left: 4px solid #4F46E5;
+        }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+    </style>
+</head>
+<body>
+    <h1>🔐 Test Logout Functionality</h1>
+    
+    <div id="status">Loading...</div>
+    
+    <button onclick="checkTokenStatus()">🔍 Check Token Status</button>
+    <button onclick="setTestToken()">🎫 Set Test Token</button>
+    <button onclick="testLogout()" class="logout-btn">🚪 Test Logout</button>
+    <button onclick="goToHome()">🏠 Go to Home</button>
+    <button onclick="goToLogin()">🔑 Go to Login</button>
+
+    <script>
+        const testToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNjg5ODVhNDVmMmE1MTJmNzk0MWEyYTk4In0sImlhdCI6MTc1NDgxNTIxMiwiZXhwIjoxNzU1NDIwMDEyfQ.damUKHTgyB8rX58f8LvAZovr7OhGD9koJvxaiPsIoLw";
+        
+        function checkTokenStatus() {
+            const token = localStorage.getItem('token');
+            const status = document.getElementById('status');
+            
+            if (token) {
+                status.innerHTML = `
+                    <span class="success">✅ Token tồn tại</span><br>
+                    <small>Token: ${token.substring(0, 50)}...</small>
+                `;
+            } else {
+                status.innerHTML = '<span class="error">❌ Không có token - User chưa login</span>';
+            }
+        }
+
+        function setTestToken() {
+            localStorage.setItem('token', testToken);
+            document.getElementById('status').innerHTML = '<span class="success">✅ Test token đã được set!</span>';
+        }
+
+        function testLogout() {
+            if (confirm('Test logout - Bạn có chắc chắn muốn đăng xuất?')) {
+                // Clear token
+                localStorage.removeItem('token');
+                sessionStorage.clear();
+                
+                document.getElementById('status').innerHTML = `
+                    <span class="success">✅ Logout thành công!</span><br>
+                    <small>Token đã được xóa khỏi localStorage</small>
+                `;
+                
+                // Simulate redirect (but stay on test page)
+                setTimeout(() => {
+                    document.getElementById('status').innerHTML += '<br><span class="success">➡️ Sẽ redirect đến /login.html</span>';
+                }, 1000);
+            }
+        }
+
+        function goToHome() {
+            window.location.href = '/pages/home.html';
+        }
+
+        function goToLogin() {
+            window.location.href = '/login.html';
+        }
+
+        // Auto check status on load
+        window.onload = function() {
+            checkTokenStatus();
+        }
+    </script>
+</body>
+</html>

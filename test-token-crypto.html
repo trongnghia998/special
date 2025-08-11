@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Token - Cosmic Social</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a1a; color: white; }
+        button { padding: 10px 20px; margin: 10px; cursor: pointer; }
+        #result { margin: 20px 0; padding: 20px; background: #333; border-radius: 5px; }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Test Cosmic Social Token</h1>
+    <button onclick="setTestToken()">Set Test Token</button>
+    <button onclick="testUserAPI()">Test /api/auth/me</button>
+    <button onclick="clearToken()">Clear Token</button>
+    <button onclick="goToHome()">Go to Home</button>
+    
+    <div id="result">Click a button to test...</div>
+
+    <script>
+        const testToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNjg5ODVhNDVmMmE1MTJmNzk0MWEyYTk4In0sImlhdCI6MTc1NDgxNTIxMiwiZXhwIjoxNzU1NDIwMDEyfQ.damUKHTgyB8rX58f8LvAZovr7OhGD9koJvxaiPsIoLw";
+        
+        function setTestToken() {
+            localStorage.setItem('token', testToken);
+            document.getElementById('result').innerHTML = '<span class="success">✅ Token đã được set thành công!</span>';
+        }
+
+        async function testUserAPI() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    document.getElementById('result').innerHTML = '<span class="error">❌ Chưa có token! Hãy click "Set Test Token" trước.</span>';
+                    return;
+                }
+
+                const response = await fetch('/api/auth/me', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                console.log('API Response:', data);
+
+                if (data.success) {
+                    document.getElementById('result').innerHTML = `
+                        <span class="success">✅ API thành công!</span><br>
+                        <strong>Tên:</strong> ${data.user.firstName} ${data.user.lastName}<br>
+                        <strong>Username:</strong> @${data.user.username}<br>
+                        <strong>Email:</strong> ${data.user.email}
+                    `;
+                } else {
+                    document.getElementById('result').innerHTML = `<span class="error">❌ API lỗi: ${data.message}</span>`;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = `<span class="error">❌ Network error: ${error.message}</span>`;
+            }
+        }
+
+        function clearToken() {
+            localStorage.removeItem('token');
+            document.getElementById('result').innerHTML = '<span class="error">🗑️ Token đã được xóa</span>';
+        }
+
+        function goToHome() {
+            window.location.href = '/pages/home.html';
+        }
+
+        // Auto check token on load
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            if (token) {
+                document.getElementById('result').innerHTML = '<span class="success">✅ Token đã tồn tại trong localStorage</span>';
+            }
+        }
+    </script>
+</body>
+</html>

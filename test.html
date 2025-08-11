@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API & Font Awesome Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/fontawesome.css">
+    <link rel="stylesheet" href="assets/css/simple-icons.css">
+</head>
+<body class="bg-gray-900 text-white p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8 text-center">
+            <i class="fas fa-rocket mr-2"></i>
+            Cosmic Social - Test Page
+        </h1>
+        
+        <!-- Font Awesome Test -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-icons text-purple-400 mr-2"></i>
+                Font Awesome Icons Test
+            </h2>
+            <div class="grid grid-cols-4 md:grid-cols-8 gap-4 text-center">
+                <div><i class="fas fa-home text-2xl text-blue-400"></i><p class="text-xs mt-1">Home</p></div>
+                <div><i class="fas fa-user text-2xl text-green-400"></i><p class="text-xs mt-1">User</p></div>
+                <div><i class="fas fa-envelope text-2xl text-yellow-400"></i><p class="text-xs mt-1">Message</p></div>
+                <div><i class="fas fa-bell text-2xl text-red-400"></i><p class="text-xs mt-1">Bell</p></div>
+                <div><i class="fas fa-heart text-2xl text-pink-400"></i><p class="text-xs mt-1">Heart</p></div>
+                <div><i class="fas fa-search text-2xl text-indigo-400"></i><p class="text-xs mt-1">Search</p></div>
+                <div><i class="fas fa-cog text-2xl text-gray-400"></i><p class="text-xs mt-1">Settings</p></div>
+                <div><i class="fas fa-star text-2xl text-orange-400"></i><p class="text-xs mt-1">Star</p></div>
+            </div>
+        </div>
+        
+        <!-- API Test -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-server text-green-400 mr-2"></i>
+                API Connection Test
+            </h2>
+            <div id="api-status" class="mb-4">
+                <p class="text-gray-400">Testing API connection...</p>
+            </div>
+            <button onclick="testAPI()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors">
+                <i class="fas fa-sync mr-2"></i>Test API
+            </button>
+        </div>
+        
+        <!-- Navigation Test -->
+        <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-compass text-purple-400 mr-2"></i>
+                Navigation Test
+            </h2>
+            <div class="grid md:grid-cols-3 gap-4">
+                <a href="pages/login.html" class="bg-gray-700 hover:bg-gray-600 p-4 rounded-lg text-center transition-colors">
+                    <i class="fas fa-sign-in-alt text-2xl text-blue-400 mb-2"></i>
+                    <p>Login Page</p>
+                </a>
+                <a href="home.html" class="bg-gray-700 hover:bg-gray-600 p-4 rounded-lg text-center transition-colors">
+                    <i class="fas fa-home text-2xl text-green-400 mb-2"></i>
+                    <p>Home Page</p>
+                </a>
+                <a href="discovery-new.html" class="bg-gray-700 hover:bg-gray-600 p-4 rounded-lg text-center transition-colors">
+                    <i class="fas fa-user-friends text-2xl text-purple-400 mb-2"></i>
+                    <p>Discovery Page</p>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="assets/js/api.js"></script>
+    <script>
+        async function testAPI() {
+            const statusDiv = document.getElementById('api-status');
+            
+            try {
+                statusDiv.innerHTML = '<p class="text-yellow-400"><i class="fas fa-spinner fa-spin mr-2"></i>Testing API connection...</p>';
+                
+                const response = await fetch('http://localhost:3000/api/health');
+                const data = await response.json();
+                
+                if (data.success) {
+                    statusDiv.innerHTML = `
+                        <div class="text-green-400">
+                            <p><i class="fas fa-check-circle mr-2"></i>✅ API Connection: SUCCESS</p>
+                            <p class="text-sm text-gray-300 mt-1">Message: ${data.message}</p>
+                            <p class="text-sm text-gray-300">MongoDB: ${data.mongodb}</p>
+                            <p class="text-sm text-gray-300">Timestamp: ${new Date(data.timestamp).toLocaleString()}</p>
+                        </div>
+                    `;
+                } else {
+                    throw new Error('API returned error');
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="text-red-400">
+                        <p><i class="fas fa-times-circle mr-2"></i>❌ API Connection: FAILED</p>
+                        <p class="text-sm text-gray-300 mt-1">Error: ${error.message}</p>
+                        <p class="text-sm text-gray-400">Make sure backend server is running on port 3000</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Test API on page load
+        testAPI();
+    </script>
+</body>
+</html>

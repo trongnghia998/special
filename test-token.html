@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Token</title>
+</head>
+<body>
+    <h1>Test User Data Loading</h1>
+    <button onclick="testLogin()">Test Login</button>
+    <button onclick="setTestToken()">Set Test Token</button>
+    <button onclick="checkToken()">Check Token</button>
+    <button onclick="testAPI()">Test API</button>
+    <button onclick="clearToken()">Clear Token</button>
+    <div id="result"></div>
+
+    <script>
+        const TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNjg5ODVhNDVmMmE1MTJmNzk0MWEyYTk4In0sImlhdCI6MTc1NDgxNTA2NiwiZXhwIjoxNzU1NDE5ODY2fQ.xgOdVsrXt0B9QkUiPoPXIXSrlQJc4UKaK-qnqQ0XI_w";
+
+        async function testLogin() {
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: '123456'
+                    })
+                });
+                
+                const data = await response.json();
+                console.log('Login response:', data);
+                
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    document.getElementById('result').innerHTML = 'Token saved: ' + data.token.substring(0, 20) + '...';
+                } else {
+                    document.getElementById('result').innerHTML = 'Login failed: ' + JSON.stringify(data);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                document.getElementById('result').innerHTML = 'Error: ' + error.message;
+            }
+        }
+
+        function checkToken() {
+            const token = localStorage.getItem('token');
+            document.getElementById('result').innerHTML = token ? 'Token exists: ' + token.substring(0, 20) + '...' : 'No token';
+        }
+
+        function clearToken() {
+            localStorage.removeItem('token');
+            document.getElementById('result').innerHTML = 'Token cleared';
+        }
+
+        function setTestToken() {
+            localStorage.setItem('token', TEST_TOKEN);
+            document.getElementById('result').innerHTML = 'Test token set!';
+        }
+
+        function testAPI() {
+            fetch('http://localhost:3000/api/auth/me', {
+                headers: {
+                    'Authorization': 'Bearer ' + localStorage.getItem('token')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('result').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            })
+            .catch(error => {
+                document.getElementById('result').innerHTML = 'API Error: ' + error.message;
+            });
+        }
+    </script>
+</body>
+</html>

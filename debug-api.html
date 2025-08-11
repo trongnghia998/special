@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug API Call</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .log { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e8; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <h1>Debug API Call to /api/auth/me</h1>
+    <button onclick="testAPI()">Test API Call</button>
+    <div id="logs"></div>
+
+    <script src="/assets/js/api.js"></script>
+    <script>
+        let apiClient;
+        
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = 'log ' + type;
+            div.innerHTML = message;
+            document.getElementById('logs').appendChild(div);
+            console.log(message);
+        }
+
+        async function testAPI() {
+            document.getElementById('logs').innerHTML = '';
+            
+            log('Starting API test...');
+            
+            // Check if token exists in localStorage
+            const token = localStorage.getItem('token');
+            if (token) {
+                log('✅ Token found in localStorage: ' + token.substring(0, 50) + '...', 'success');
+            } else {
+                log('❌ No token found in localStorage', 'error');
+                return;
+            }
+            
+            // Initialize API client
+            try {
+                apiClient = new window.ApiClient();
+                log('✅ API client initialized', 'success');
+            } catch (error) {
+                log('❌ Failed to initialize API client: ' + error.message, 'error');
+                return;
+            }
+            
+            // Test API call
+            try {
+                log('📞 Making API call to /api/auth/me...');
+                const response = await apiClient.get('/api/auth/me');
+                log('✅ API Response received:', 'success');
+                log('📋 Response: ' + JSON.stringify(response, null, 2));
+                
+                if (response && response.user) {
+                    log('🎉 User data found: ' + response.user.firstName + ' ' + response.user.lastName, 'success');
+                } else {
+                    log('⚠️ No user data in response', 'error');
+                }
+            } catch (error) {
+                log('❌ API call failed: ' + error.message, 'error');
+                log('🔍 Error details: ' + JSON.stringify(error, null, 2), 'error');
+            }
+        }
+        
+        // Auto-run test when page loads
+        window.addEventListener('load', () => {
+            setTimeout(testAPI, 1000);
+        });
+    </script>
+</body>
+</html>

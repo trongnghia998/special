@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auto Login and Redirect</title>
+</head>
+<body>
+    <h1>Auto Login...</h1>
+    <div id="status">Đang login...</div>
+
+    <script>
+        async function autoLogin() {
+            try {
+                // Clear any existing token
+                localStorage.removeItem('token');
+
+                // Login with test credentials
+                const response = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: '123456'
+                    })
+                });
+                
+                const data = await response.json();
+                console.log('Login response:', data);
+                
+                if (data.success && data.token) {
+                    localStorage.setItem('token', data.token);
+                    document.getElementById('status').innerHTML = 'Login thành công! Chuyển hướng...';
+                    
+                    // Redirect to home page after 1 second
+                    setTimeout(() => {
+                        window.location.href = '/home.html';
+                    }, 1000);
+                } else {
+                    document.getElementById('status').innerHTML = 'Login thất bại: ' + JSON.stringify(data);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                document.getElementById('status').innerHTML = 'Lỗi: ' + error.message;
+            }
+        }
+
+        // Auto login when page loads
+        autoLogin();
+    </script>
+</body>
+</html>

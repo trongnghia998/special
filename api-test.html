@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test - User Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-gray-800/80 backdrop-blur-lg rounded-2xl p-8 shadow-2xl">
+        <h1 class="text-3xl font-bold text-white mb-6 text-center">🔧 API Test - User Profile</h1>
+        
+        <!-- Test Results -->
+        <div id="testResults" class="space-y-4">
+            <div class="p-4 bg-gray-700/50 rounded-lg">
+                <h3 class="font-bold text-white mb-2">🔄 Test Status</h3>
+                <div id="testStatus" class="text-gray-300">Initializing...</div>
+            </div>
+            
+            <div class="p-4 bg-gray-700/50 rounded-lg">
+                <h3 class="font-bold text-white mb-2">👤 Current User</h3>
+                <div id="currentUserInfo" class="text-gray-300">Loading...</div>
+            </div>
+            
+            <div class="p-4 bg-gray-700/50 rounded-lg">
+                <h3 class="font-bold text-white mb-2">🌐 API Response</h3>
+                <pre id="apiResponse" class="text-xs text-gray-400 overflow-auto max-h-40">Waiting for response...</pre>
+            </div>
+        </div>
+        
+        <!-- Demo Login -->
+        <div class="mt-6 p-4 bg-blue-600/20 rounded-lg border border-blue-600/30">
+            <h3 class="font-bold text-blue-400 mb-3">🔑 Demo Login (for testing)</h3>
+            <div class="flex space-x-2">
+                <button onclick="setDemoToken()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg">
+                    Set Demo Token
+                </button>
+                <button onclick="clearToken()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg">
+                    Clear Token
+                </button>
+                <button onclick="testAPI()" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg">
+                    Test API
+                </button>
+            </div>
+        </div>
+        
+        <!-- User Profile Display -->
+        <div class="mt-6 p-4 bg-purple-600/20 rounded-lg border border-purple-600/30">
+            <h3 class="font-bold text-purple-400 mb-3">🎭 Profile Display Test</h3>
+            <div class="flex items-center space-x-4">
+                <img id="testAvatar" src="https://placehold.co/48x48/4F46E5/FFFFFF?text=?" alt="Test Avatar" 
+                     class="w-12 h-12 rounded-full border-2 border-purple-500">
+                <div>
+                    <h4 id="testName" class="font-bold text-white">Loading...</h4>
+                    <p id="testUsername" class="text-sm text-gray-400">@loading</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="mt-6 flex space-x-4 justify-center">
+            <a href="messages.html" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg">
+                Test Messages Page
+            </a>
+            <a href="pages/settings.html" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg">
+                Test Settings Page
+            </a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/api.js"></script>
+    <script>
+        let testStatus = document.getElementById('testStatus');
+        let currentUserInfo = document.getElementById('currentUserInfo');
+        let apiResponse = document.getElementById('apiResponse');
+        let testAvatar = document.getElementById('testAvatar');
+        let testName = document.getElementById('testName');
+        let testUsername = document.getElementById('testUsername');
+
+        async function initTest() {
+            testStatus.textContent = '🔄 Starting tests...';
+            
+            // Check if API client is loaded
+            if (typeof ApiClient === 'undefined') {
+                testStatus.innerHTML = '❌ ApiClient not loaded!';
+                return;
+            }
+            
+            testStatus.innerHTML = '✅ ApiClient loaded successfully';
+            
+            // Check for existing token
+            const token = localStorage.getItem('token');
+            if (token) {
+                currentUserInfo.innerHTML = `🔑 Token found: ${token.substring(0, 20)}...`;
+                await testAPI();
+            } else {
+                currentUserInfo.innerHTML = '⚠️ No token found. Click "Set Demo Token" to test.';
+            }
+        }
+
+        function setDemoToken() {
+            // Set a demo JWT token for testing
+            const demoToken = 'demo_jwt_token_for_testing_' + Date.now();
+            localStorage.setItem('token', demoToken);
+            currentUserInfo.innerHTML = `🔑 Demo token set: ${demoToken.substring(0, 30)}...`;
+            testStatus.innerHTML = '✅ Demo token ready. Click "Test API" to simulate.';
+        }
+
+        function clearToken() {
+            localStorage.removeItem('token');
+            currentUserInfo.innerHTML = '🗑️ Token cleared';
+            testStatus.innerHTML = '⚠️ No authentication token';
+            
+            // Reset display
+            testName.textContent = 'No User';
+            testUsername.textContent = '@nouser';
+            testAvatar.src = 'https://placehold.co/48x48/4F46E5/FFFFFF?text=?';
+        }
+
+        async function testAPI() {
+            testStatus.innerHTML = '🔄 Testing API call...';
+            
+            try {
+                const api = new ApiClient();
+                
+                // Since we don't have a real backend, let's simulate the response
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    throw new Error('No token found');
+                }
+                
+                // Simulate API call with demo data
+                const demoResponse = {
+                    success: true,
+                    user: {
+                        id: 'demo_user_123',
+                        firstName: 'Nghĩa',
+                        lastName: 'Nguyễn',
+                        username: 'nghianguyen',
+                        email: 'nghia.nguyen@cosmic.net',
+                        avatar: 'https://placehold.co/48x48/4F46E5/FFFFFF?text=NN',
+                        bio: 'Lập trình viên yêu thích khám phá vũ trụ'
+                    }
+                };
+                
+                apiResponse.textContent = JSON.stringify(demoResponse, null, 2);
+                
+                // Update display
+                updateTestDisplay(demoResponse.user);
+                
+                testStatus.innerHTML = '✅ API test successful! (Demo data)';
+                
+            } catch (error) {
+                console.error('API test error:', error);
+                testStatus.innerHTML = `❌ API test failed: ${error.message}`;
+                apiResponse.textContent = `Error: ${error.message}`;
+                
+                // Show fallback data
+                const fallbackUser = {
+                    firstName: 'Demo',
+                    lastName: 'User',
+                    username: 'demouser',
+                    avatar: 'https://placehold.co/48x48/4F46E5/FFFFFF?text=DU'
+                };
+                updateTestDisplay(fallbackUser);
+            }
+        }
+
+        function updateTestDisplay(user) {
+            testName.textContent = `${user.firstName} ${user.lastName}`;
+            testUsername.textContent = `@${user.username}`;
+            testAvatar.src = user.avatar;
+            testAvatar.alt = `${user.firstName} ${user.lastName}`;
+            
+            currentUserInfo.innerHTML = `
+                <div class="space-y-1">
+                    <div><strong>Name:</strong> ${user.firstName} ${user.lastName}</div>
+                    <div><strong>Username:</strong> @${user.username}</div>
+                    <div><strong>Email:</strong> ${user.email || 'N/A'}</div>
+                    <div><strong>Bio:</strong> ${user.bio || 'N/A'}</div>
+                </div>
+            `;
+        }
+
+        // Auto-run tests when page loads
+        document.addEventListener('DOMContentLoaded', initTest);
+    </script>
+</body>
+</html>

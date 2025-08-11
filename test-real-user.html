@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Real User</title>
+</head>
+<body>
+    <h1>Testing Real User Data</h1>
+    <p>This page will set the JWT token and redirect to settings</p>
+    <div id="status">Setting up...</div>
+
+    <script>
+        // Set the JWT token from create-test-user.js
+        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNjg5ODVhNDVmMmE1MTJmNzk0MWEyYTk4In0sImlhdCI6MTc1NDgyMzQyMSwiZXhwIjoxNzU1NDI4MjIxfQ.iuI7NUy7vxo0Qar3uF2tiuPEJntcD1-RVf25E4eC8to";
+        
+        // Set token in localStorage
+        localStorage.setItem("token", token);
+        
+        // Show status
+        document.getElementById('status').innerHTML = 'Token set successfully! Redirecting to settings...';
+        
+        // Redirect to settings page after 2 seconds
+        setTimeout(() => {
+            window.location.href = '/settings.html';
+        }, 2000);
+    </script>
+</body>
+</html>

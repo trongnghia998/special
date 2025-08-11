@@ -1,0 +1,230 @@
+body {
+    font-family: 'Inter', sans-serif;
+    background: #090a0f;
+    color: #E5E7EB; /* gray-200 */
+}
+#cosmic-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -10;
+}
+.glass-pane {
+    background: rgba(10, 10, 20, 0.5);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 191, 255, 0.2);
+    animation: float 8s ease-in-out infinite;
+}
+main .glass-pane {
+     animation-delay: -2s;
+}
+.main-button {
+    background: linear-gradient(45deg, #4F46E5, #00BFFF);
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 191, 255, 0.2);
+}
+.main-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+}
+.logout-button {
+    background-color: rgba(220, 38, 38, 0.2);
+    border: 1px solid rgba(220, 38, 38, 0.4);
+    transition: all 0.3s ease;
+}
+.logout-button:hover {
+    background-color: rgba(220, 38, 38, 0.4);
+    color: #fecaca;
+}
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+    100% { transform: translateY(0px); }
+}
+/* Custom Scrollbars */
+.custom-scroll::-webkit-scrollbar { width: 6px; }
+.custom-scroll::-webkit-scrollbar-track { background: transparent; }
+.custom-scroll::-webkit-scrollbar-thumb {
+    background: rgba(0, 191, 255, 0.3);
+    border-radius: 3px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(0, 191, 255, 0.5); }
+
+.hidden {
+    display: none;
+}
+
+/* Call Interface Styles */
+.pulsing-avatar {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0% { 
+        transform: scale(1); 
+        box-shadow: 0 0 0 0 rgba(139, 69, 19, 0.4);
+    }
+    50% { 
+        transform: scale(1.05); 
+        box-shadow: 0 0 0 20px rgba(139, 69, 19, 0);
+    }
+    100% { 
+        transform: scale(1); 
+        box-shadow: 0 0 0 0 rgba(139, 69, 19, 0);
+    }
+}
+
+/* Call control bar positioning */
+.call-controls-bar {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+.call-button {
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+
+.call-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.call-button:active {
+    transform: scale(0.95);
+}
+
+/* Call button states */
+.call-button.muted-state {
+    background: rgba(239, 68, 68, 0.8) !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;
+}
+
+.call-button.video-off-state {
+    background: rgba(239, 68, 68, 0.8) !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;
+}
+
+.call-button.sharing-state {
+    background: rgba(34, 197, 94, 0.8) !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3) !important;
+}
+
+/* Call notification styles */
+.call-notification {
+    animation: slideInFromRight 0.3s ease-out;
+}
+
+@keyframes slideInFromRight {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Video elements */
+.local-video {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 200px;
+    height: 150px;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    object-fit: cover;
+    z-index: 1001;
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.remote-video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: 999;
+    background: rgba(0, 0, 0, 0.9);
+}
+
+/* Mobile responsive video elements */
+@media (max-width: 768px) {
+    .local-video {
+        width: 120px;
+        height: 90px;
+        bottom: 100px;
+        right: 10px;
+    }
+    
+    .remote-video {
+        width: 100vw;
+        height: 100vh;
+    }
+}
+
+.accept-button {
+    background: linear-gradient(45deg, #10B981, #059669);
+    width: 64px;
+    height: 64px;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+}
+
+.accept-button:hover {
+    background: linear-gradient(45deg, #059669, #047857);
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+}
+
+.decline-button {
+    background: linear-gradient(45deg, #EF4444, #DC2626);
+    position: relative;
+    width: 64px;
+    height: 64px;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+}
+
+.decline-button:hover {
+    background: linear-gradient(45deg, #DC2626, #B91C1C);
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
+}
+
+.control-button {
+    background: rgba(55, 65, 81, 0.8);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.control-button:hover {
+    background: rgba(75, 85, 99, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#call-overlay {
+    z-index: 9999;
+    backdrop-filter: blur(8px);
+}
+
+.call-timer {
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}

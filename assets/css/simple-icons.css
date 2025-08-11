@@ -1,0 +1,65 @@
+/* Simple Icon System - CSP Compliant */
+
+/* Base icon styles */
+.icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* Icon classes with CSS-only shapes */
+.icon-home::before { content: "⌂"; }
+.icon-user::before { content: "👤"; }
+.icon-envelope::before { content: "✉"; }
+.icon-phone::before { content: "☎"; }
+.icon-search::before { content: "🔍"; }
+.icon-bell::before { content: "🔔"; }
+.icon-settings::before { content: "⚙"; }
+.icon-logout::before { content: "⇥"; }
+.icon-close::before { content: "×"; }
+.icon-check::before { content: "✓"; }
+.icon-plus::before { content: "+"; }
+.icon-heart::before { content: "♥"; }
+.icon-comment::before { content: "💬"; }
+.icon-share::before { content: "↗"; }
+.icon-menu::before { content: "☰"; }
+
+/* Alternative geometric shapes for icons */
+.icon-square::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  background-color: currentColor;
+  border-radius: 2px;
+}
+
+.icon-circle::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  background-color: currentColor;
+  border-radius: 50%;
+}
+
+/* Spinning animation for loading */
+.icon-spinner::before {
+  content: "↻";
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Size variations */
+.icon-sm { font-size: 0.875em; }
+.icon-lg { font-size: 1.25em; }
+.icon-xl { font-size: 1.5em; }
+.icon-2x { font-size: 2em; }
+.icon-3x { font-size: 3em; }

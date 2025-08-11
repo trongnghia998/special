@@ -1,0 +1,290 @@
+/* Avatar Manager Specific Styles */
+
+.avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.avatar-card {
+    background: rgba(15, 15, 25, 0.6);
+    backdrop-filter: blur(8px);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.avatar-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 191, 255, 0.1), transparent);
+    transition: left 0.6s ease;
+}
+
+.avatar-card:hover::before {
+    left: 100%;
+}
+
+.avatar-card:hover {
+    border-color: rgba(0, 191, 255, 0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 191, 255, 0.2);
+}
+
+.avatar-card.selected {
+    border-color: #00BFFF;
+    background: rgba(0, 191, 255, 0.1);
+    box-shadow: 0 0 30px rgba(0, 191, 255, 0.3);
+}
+
+.avatar-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    background: #00BFFF;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.avatar-preview {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 0.5rem;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.avatar-card:hover .avatar-preview {
+    transform: scale(1.1);
+}
+
+.avatar-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #E5E7EB;
+    margin: 0;
+}
+
+.custom-avatar-section {
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(0, 191, 255, 0.1));
+    border: 1px solid rgba(79, 70, 229, 0.3);
+}
+
+.url-input {
+    background: rgba(15, 15, 25, 0.8);
+    border: 2px solid rgba(0, 191, 255, 0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: white;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.url-input:focus {
+    outline: none;
+    border-color: #00BFFF;
+    box-shadow: 0 0 0 3px rgba(0, 191, 255, 0.1);
+}
+
+.url-input::placeholder {
+    color: rgba(229, 231, 235, 0.5);
+}
+
+.preview-container {
+    background: rgba(15, 15, 25, 0.6);
+    border: 2px dashed rgba(0, 191, 255, 0.3);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.preview-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 3px solid rgba(0, 191, 255, 0.5);
+    object-fit: cover;
+    margin: 0 auto;
+    display: block;
+}
+
+.tips-section {
+    background: linear-gradient(135deg, rgba(15, 15, 25, 0.8), rgba(30, 30, 40, 0.8));
+    border-left: 4px solid #00BFFF;
+}
+
+.tips-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.tips-section li {
+    position: relative;
+    padding: 8px 0 8px 24px;
+    color: rgba(229, 231, 235, 0.8);
+    line-height: 1.5;
+}
+
+.tips-section li::before {
+    content: '💡';
+    position: absolute;
+    left: 0;
+    top: 8px;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(0, 191, 255, 0.3);
+    border-top: 3px solid #00BFFF;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.current-avatar-section {
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.15), rgba(139, 69, 19, 0.15));
+    border: 1px solid rgba(79, 70, 229, 0.4);
+}
+
+.current-avatar {
+    position: relative;
+    display: inline-block;
+}
+
+.current-avatar::after {
+    content: '👑';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: linear-gradient(45deg, #FFD700, #FFA500);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    border: 2px solid rgba(255, 215, 0, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+}
+
+.random-avatar-btn {
+    background: linear-gradient(45deg, #FF6B6B, #4ECDC4, #45B7D1);
+    background-size: 200% 200%;
+    animation: gradientShift 3s ease infinite;
+    border: none;
+    color: white;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.random-avatar-btn:hover {
+    animation-duration: 1s;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.toast-enter {
+    animation: toastEnter 0.3s ease-out forwards;
+}
+
+.toast-exit {
+    animation: toastExit 0.3s ease-in forwards;
+}
+
+@keyframes toastEnter {
+    from {
+        opacity: 0;
+        transform: translateX(100%) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes toastExit {
+    from {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100%) scale(0.9);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .avatar-grid {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 0.75rem;
+    }
+    
+    .avatar-preview {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .preview-avatar {
+        width: 80px;
+        height: 80px;
+    }
+}
+
+/* Accessibility improvements */
+.avatar-card:focus {
+    outline: 2px solid #00BFFF;
+    outline-offset: 2px;
+}
+
+.btn-primary:focus,
+.btn-secondary:focus {
+    outline: 2px solid #00BFFF;
+    outline-offset: 2px;
+}
+
+/* Dark mode specific adjustments */
+@media (prefers-color-scheme: dark) {
+    .url-input {
+        background: rgba(5, 5, 10, 0.9);
+    }
+    
+    .avatar-card {
+        background: rgba(5, 5, 10, 0.8);
+    }
+}

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avatar API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+        }
+        .test-section {
+            background: #2a2a2a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        button {
+            background: #4F46E5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #3730A3;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 4px;
+            word-break: break-all;
+        }
+        .avatar-preview {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            margin: 10px;
+        }
+        .avatar-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .avatar-option {
+            text-align: center;
+            padding: 10px;
+            background: #3a3a3a;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Avatar API Test</h1>
+    
+    <div class="test-section">
+        <h2>1. Check Authentication</h2>
+        <button onclick="testAuth()">Test /api/auth/me</button>
+        <div id="authResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Get Avatar Options</h2>
+        <button onclick="testAvatarOptions()">Test /api/users/avatar-options</button>
+        <div id="avatarOptionsResult" class="result"></div>
+        <div id="avatarPreviewGrid" class="avatar-grid"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Generate Random Avatar</h2>
+        <button onclick="testGenerateAvatar()">Test /api/users/generate-new-avatar</button>
+        <div id="generateResult" class="result"></div>
+        <div id="generatedAvatarPreview"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Apply Avatar Style</h2>
+        <button onclick="testApplyStyle('bold')">Apply Bold Style</button>
+        <button onclick="testApplyStyle('soft')">Apply Soft Style</button>
+        <button onclick="testApplyStyle('energetic')">Apply Energetic Style</button>
+        <div id="applyStyleResult" class="result"></div>
+        <div id="appliedAvatarPreview"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>5. Custom Avatar URL</h2>
+        <input type="url" id="customUrl" placeholder="Enter avatar URL" style="width: 300px; padding: 8px; margin-right: 10px;">
+        <button onclick="testCustomAvatar()">Set Custom Avatar</button>
+        <div id="customResult" class="result"></div>
+        <div id="customAvatarPreview"></div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        const api = new ApiClient();
+        
+        async function testAuth() {
+            const result = document.getElementById('authResult');
+            try {
+                result.innerHTML = 'Testing authentication...';
+                const response = await api.request('/auth/me');
+                result.innerHTML = `<strong>✅ Success:</strong><br><pre>${JSON.stringify(response, null, 2)}</pre>`;
+            } catch (error) {
+                result.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+                console.error('Auth test error:', error);
+            }
+        }
+
+        async function testAvatarOptions() {
+            const result = document.getElementById('avatarOptionsResult');
+            const grid = document.getElementById('avatarPreviewGrid');
+            try {
+                result.innerHTML = 'Loading avatar options...';
+                const response = await api.request('/users/avatar-options');
+                result.innerHTML = `<strong>✅ Success:</strong><br><pre>${JSON.stringify(response, null, 2)}</pre>`;
+                
+                // Display avatar previews
+                if (response.success && response.previewSet) {
+                    grid.innerHTML = response.previewSet.map(option => `
+                        <div class="avatar-option">
+                            <img src="${option.url}" alt="${option.name}" class="avatar-preview">
+                            <div>${option.name}</div>
+                            <div><small>${option.style}</small></div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                result.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+                console.error('Avatar options test error:', error);
+            }
+        }
+
+        async function testGenerateAvatar() {
+            const result = document.getElementById('generateResult');
+            const preview = document.getElementById('generatedAvatarPreview');
+            try {
+                result.innerHTML = 'Generating random avatar...';
+                const response = await api.request('/users/generate-new-avatar', 'POST');
+                result.innerHTML = `<strong>✅ Success:</strong><br><pre>${JSON.stringify(response, null, 2)}</pre>`;
+                
+                if (response.success && response.avatar) {
+                    preview.innerHTML = `<img src="${response.avatar}" alt="Generated Avatar" class="avatar-preview">`;
+                }
+            } catch (error) {
+                result.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+                console.error('Generate avatar test error:', error);
+            }
+        }
+
+        async function testApplyStyle(style) {
+            const result = document.getElementById('applyStyleResult');
+            const preview = document.getElementById('appliedAvatarPreview');
+            try {
+                result.innerHTML = `Applying ${style} style...`;
+                const response = await api.request('/users/avatar-style', 'PUT', { style });
+                result.innerHTML = `<strong>✅ Success:</strong><br><pre>${JSON.stringify(response, null, 2)}</pre>`;
+                
+                if (response.success && response.avatar) {
+                    preview.innerHTML = `<img src="${response.avatar}" alt="Applied Style Avatar" class="avatar-preview">`;
+                }
+            } catch (error) {
+                result.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+                console.error('Apply style test error:', error);
+            }
+        }
+
+        async function testCustomAvatar() {
+            const url = document.getElementById('customUrl').value.trim();
+            const result = document.getElementById('customResult');
+            const preview = document.getElementById('customAvatarPreview');
+            
+            if (!url) {
+                result.innerHTML = '<strong>⚠️ Warning:</strong> Please enter a URL';
+                return;
+            }
+            
+            try {
+                result.innerHTML = 'Setting custom avatar...';
+                const response = await api.request('/users/custom-avatar', 'POST', { avatarUrl: url });
+                result.innerHTML = `<strong>✅ Success:</strong><br><pre>${JSON.stringify(response, null, 2)}</pre>`;
+                
+                if (response.success && response.avatar) {
+                    preview.innerHTML = `<img src="${response.avatar}" alt="Custom Avatar" class="avatar-preview">`;
+                }
+            } catch (error) {
+                result.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+                console.error('Custom avatar test error:', error);
+            }
+        }
+
+        // Auto-test authentication on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🧪 Avatar API Test Page Loaded');
+            testAuth();
+        });
+    </script>
+</body>
+</html>

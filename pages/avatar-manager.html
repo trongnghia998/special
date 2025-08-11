@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Avatar - Cosmic Social</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/avatar-manager.css">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.155.0/build/three.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #090a0f;
+            color: #E5E7EB;
+        }
+        
+        #cosmic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -10;
+        }
+        
+        .glass-pane {
+            background: rgba(10, 10, 20, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 191, 255, 0.2);
+            border-radius: 16px;
+        }
+        
+        .avatar-option {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .avatar-option:hover {
+            border-color: rgba(0, 191, 255, 0.5);
+            transform: scale(1.05);
+        }
+        
+        .avatar-option.selected {
+            border-color: #00BFFF;
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #4F46E5, #00BFFF);
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+        
+        .btn-secondary {
+            background-color: rgba(0, 191, 255, 0.15);
+            border: 1px solid rgba(0, 191, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(0, 191, 255, 0.3);
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="cosmic-bg"></canvas>
+    
+    <div class="min-h-screen p-6">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="glass-pane p-6 mb-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white">Quản lý Avatar</h1>
+                        <p class="text-gray-400 mt-2">Chọn hoặc tùy chỉnh avatar của bạn</p>
+                    </div>
+                    <button onclick="goBack()" class="btn-secondary px-4 py-2 rounded-lg font-semibold">
+                        ← Quay lại
+                    </button>
+                </div>
+            </div>
+
+            <!-- Current Avatar -->
+            <div class="glass-pane p-6 mb-6 current-avatar-section">
+                <h2 class="text-xl font-bold text-white mb-4">Avatar hiện tại</h2>
+                <div class="flex items-center space-x-4">
+                    <div class="current-avatar">
+                        <img id="currentAvatar" src="" alt="Current Avatar" 
+                             class="w-24 h-24 rounded-full border-4 border-blue-500">
+                    </div>
+                    <div>
+                        <h3 id="userName" class="text-lg font-semibold text-white">Loading...</h3>
+                        <p id="userEmail" class="text-sm text-gray-400">Loading...</p>
+                        <button onclick="generateRandomAvatar()" 
+                                class="random-avatar-btn px-4 py-2 rounded-lg font-semibold mt-2 text-sm">
+                            🎲 Tạo ngẫu nhiên
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Avatar Styles -->
+            <div class="glass-pane p-6 mb-6">
+                <h2 class="text-xl font-bold text-white mb-4">Chọn kiểu avatar</h2>
+                <div id="avatarStyles" class="avatar-grid">
+                    <!-- Avatar options will be loaded here -->
+                </div>
+                
+                <div class="mt-6 pt-4 border-t border-gray-700/50">
+                    <button onclick="applySelectedStyle()" 
+                            id="applyStyleBtn"
+                            class="btn-primary px-6 py-3 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                        Áp dụng kiểu đã chọn
+                    </button>
+                </div>
+            </div>
+
+            <!-- Custom Avatar URL -->
+            <div class="glass-pane p-6 mb-6 custom-avatar-section">
+                <h2 class="text-xl font-bold text-white mb-4">Sử dụng URL tùy chỉnh</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">URL Avatar</label>
+                        <input type="url" id="customAvatarUrl" 
+                               placeholder="https://example.com/avatar.jpg"
+                               class="w-full url-input">
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="previewCustomAvatar()" 
+                                class="btn-secondary px-4 py-2 rounded-lg font-semibold">
+                            👀 Xem trước
+                        </button>
+                        <button onclick="saveCustomAvatar()" 
+                                id="saveCustomBtn"
+                                class="btn-primary px-6 py-3 rounded-lg font-semibold">
+                            💾 Lưu Avatar
+                        </button>
+                    </div>
+                    <div id="customPreview" class="preview-container hidden">
+                        <p class="text-sm text-gray-400 mb-3">Xem trước avatar tùy chỉnh:</p>
+                        <img id="customPreviewImg" src="" alt="Custom Avatar Preview" class="preview-avatar">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="glass-pane p-6 tips-section">
+                <h2 class="text-xl font-bold text-white mb-4">💡 Mẹo sử dụng</h2>
+                <ul class="space-y-2 text-gray-300">
+                    <li>Avatar sẽ được tự động tạo dựa trên tên của bạn</li>
+                    <li>Bạn có thể chọn từ nhiều kiểu khác nhau: chữ cái, hình học, robot...</li>
+                    <li>Sử dụng URL tùy chỉnh để upload ảnh từ bên ngoài</li>
+                    <li>Nhấn "Tạo ngẫu nhiên" để có avatar mới bất kỳ lúc nào</li>
+                    <li>Avatar sẽ được hiển thị trên toàn bộ hệ thống</li>
+                    <li>Avatar được cache để tải nhanh hơn ở các lần tiếp theo</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="glass-pane p-6 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+            <p class="text-white">Đang xử lý...</p>
+        </div>
+    </div>
+
+    <!-- Toast Messages -->
+    <div id="toastContainer" class="fixed top-4 right-4 space-y-2 z-50"></div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        let selectedStyle = null;
+        let currentUser = null;
+        const api = new ApiClient();
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Avatar Manager initializing...');
+            
+            // Initialize background with error handling
+            try {
+                initCosmicBackground();
+            } catch (error) {
+                console.warn('Cosmic background failed to initialize:', error);
+            }
+            
+            // Load user data and avatar options
+            loadCurrentUser();
+            loadAvatarOptions();
+        });
+
+        // Cosmic background
+        function initCosmicBackground() {
+            // Temporarily disable Three.js to focus on avatar functionality
+            console.log('🎨 Cosmic background disabled for debugging');
+            return;
+            
+            if (typeof THREE === 'undefined') {
+                console.warn('Three.js not loaded');
+                return;
+            }
+
+            const canvas = document.getElementById('cosmic-bg');
+            if (!canvas) return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            
+            // Create stars
+            const starGeometry = new THREE.BufferGeometry();
+            const starCount = 2000;
+            const starPositions = new Float32Array(starCount * 3);
+            
+            for (let i = 0; i < starCount * 3; i++) {
+                starPositions[i] = (Math.random() - 0.5) * 2000;
+            }
+            
+            starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+            
+            const starMaterial = new THREE.PointsMaterial({
+                color: 0x00BFFF,
+                size: 2,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            const stars = new THREE.Points(starGeometry, starMaterial);
+            scene.add(stars);
+            
+            camera.position.z = 1;
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                stars.rotation.y += 0.0005;
+                stars.rotation.x += 0.0002;
+                renderer.render(scene, camera);
+            }
+            animate();
+            
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // Load current user info
+        async function loadCurrentUser() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    showToast('Vui lòng đăng nhập trước', 'error');
+                    setTimeout(() => window.location.href = '/pages/login.html', 2000);
+                    return;
+                }
+
+                const response = await api.request('/auth/me');
+                if (response.success && response.user) {
+                    currentUser = response.user;
+                    updateCurrentUserDisplay();
+                }
+            } catch (error) {
+                console.error('Error loading user:', error);
+                showToast('Lỗi tải thông tin người dùng', 'error');
+            }
+        }
+
+        // Update current user display
+        function updateCurrentUserDisplay() {
+            if (!currentUser) return;
+
+            document.getElementById('currentAvatar').src = currentUser.avatar || '/assets/images/default-avatar.png';
+            document.getElementById('userName').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+            document.getElementById('userEmail').textContent = `@${currentUser.username}`;
+        }
+
+        // Load avatar options
+        async function loadAvatarOptions() {
+            try {
+                showLoading();
+                
+                const response = await api.request('/users/avatar-options');
+                if (response.success && response.data) {
+                    displayAvatarOptions(response.data.previewSet);
+                }
+            } catch (error) {
+                console.error('Error loading avatar options:', error);
+                showToast('Lỗi tải tùy chọn avatar', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Display avatar options
+        function displayAvatarOptions(previewSet) {
+            const container = document.getElementById('avatarStyles');
+            container.innerHTML = '';
+
+            previewSet.forEach(option => {
+                const div = document.createElement('div');
+                div.className = 'avatar-card';
+                div.dataset.style = option.style;
+                div.setAttribute('tabindex', '0');
+                
+                div.innerHTML = `
+                    <img src="${option.url}" alt="${option.name}" class="avatar-preview">
+                    <p class="avatar-name">${option.name}</p>
+                `;
+                
+                div.addEventListener('click', () => selectAvatarStyle(option.style, div));
+                div.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectAvatarStyle(option.style, div);
+                    }
+                });
+                
+                container.appendChild(div);
+            });
+        }
+
+        // Select avatar style
+        function selectAvatarStyle(style, element) {
+            // Remove previous selection
+            document.querySelectorAll('.avatar-card').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Add selection to clicked element
+            element.classList.add('selected');
+            selectedStyle = style;
+            
+            // Enable apply button
+            document.getElementById('applyStyleBtn').disabled = false;
+        }
+
+        // Apply selected style
+        async function applySelectedStyle() {
+            if (!selectedStyle) {
+                showToast('Vui lòng chọn một kiểu avatar', 'warning');
+                return;
+            }
+
+            try {
+                showLoading();
+                
+                const response = await api.request('/users/avatar-style', 'PUT', {
+                    style: selectedStyle
+                });
+                
+                if (response.success) {
+                    showToast('Cập nhật avatar thành công!', 'success');
+                    
+                    // Update current avatar display
+                    document.getElementById('currentAvatar').src = response.avatar;
+                    currentUser.avatar = response.avatar;
+                } else {
+                    showToast(response.message || 'Lỗi cập nhật avatar', 'error');
+                }
+            } catch (error) {
+                console.error('Error applying avatar style:', error);
+                showToast('Lỗi cập nhật avatar', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Generate random avatar
+        async function generateRandomAvatar() {
+            try {
+                showLoading();
+                
+                const response = await api.request('/users/generate-new-avatar', 'POST');
+                
+                if (response.success) {
+                    showToast('Tạo avatar mới thành công!', 'success');
+                    
+                    // Update current avatar display
+                    document.getElementById('currentAvatar').src = response.avatar;
+                    currentUser.avatar = response.avatar;
+                    
+                    // Reload avatar options to show the new selection
+                    loadAvatarOptions();
+                } else {
+                    showToast(response.message || 'Lỗi tạo avatar mới', 'error');
+                }
+            } catch (error) {
+                console.error('Error generating random avatar:', error);
+                showToast('Lỗi tạo avatar mới', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Preview custom avatar
+        function previewCustomAvatar() {
+            const url = document.getElementById('customAvatarUrl').value.trim();
+            if (!url) {
+                showToast('Vui lòng nhập URL avatar', 'warning');
+                return;
+            }
+
+            const previewDiv = document.getElementById('customPreview');
+            const previewImg = document.getElementById('customPreviewImg');
+            
+            previewImg.src = url;
+            previewDiv.classList.remove('hidden');
+            
+            // Test if image loads
+            previewImg.onload = () => {
+                showToast('Xem trước avatar thành công', 'success');
+            };
+            
+            previewImg.onerror = () => {
+                showToast('Không thể tải ảnh từ URL này', 'error');
+                previewDiv.classList.add('hidden');
+            };
+        }
+
+        // Save custom avatar
+        async function saveCustomAvatar() {
+            const url = document.getElementById('customAvatarUrl').value.trim();
+            if (!url) {
+                showToast('Vui lòng nhập URL avatar', 'warning');
+                return;
+            }
+
+            try {
+                showLoading();
+                
+                const response = await api.request('/users/custom-avatar', 'POST', {
+                    avatarUrl: url
+                });
+                
+                if (response.success) {
+                    showToast('Cập nhật avatar tùy chỉnh thành công!', 'success');
+                    
+                    // Update current avatar display
+                    document.getElementById('currentAvatar').src = response.avatar;
+                    currentUser.avatar = response.avatar;
+                    
+                    // Clear input
+                    document.getElementById('customAvatarUrl').value = '';
+                    document.getElementById('customPreview').classList.add('hidden');
+                } else {
+                    showToast(response.message || 'Lỗi cập nhật avatar', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving custom avatar:', error);
+                showToast('Lỗi cập nhật avatar', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Go back
+        function goBack() {
+            window.history.back() || (window.location.href = '/pages/profile.html');
+        }
+
+        // Utility functions
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `glass-pane p-4 rounded-lg shadow-lg toast-enter`;
+            
+            const colors = {
+                success: 'border-green-500 bg-green-900/50',
+                error: 'border-red-500 bg-red-900/50',
+                warning: 'border-yellow-500 bg-yellow-900/50',
+                info: 'border-blue-500 bg-blue-900/50'
+            };
+            
+            toast.className += ` ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <span class="text-white font-medium">${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-gray-300 hover:text-white ml-4">✕</button>
+                </div>
+            `;
+            
+            document.getElementById('toastContainer').appendChild(toast);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

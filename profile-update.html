@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cập nhật Profile - Cosmic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); }
+        
+        .form-input {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            color: white;
+        }
+        
+        .form-input:focus {
+            border-color: #4F46E5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #6366F1, #8B5CF6);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+        }
+        
+        .profile-card {
+            background: rgba(31, 41, 55, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <!-- Profile Update Card -->
+        <div class="profile-card rounded-2xl p-8 shadow-2xl">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-white mb-2">Cập nhật Profile</h1>
+                <p class="text-gray-400">Tùy chỉnh thông tin cá nhân của bạn</p>
+            </div>
+            
+            <!-- Current User Preview -->
+            <div class="bg-gray-800/50 rounded-xl p-4 mb-6">
+                <div class="flex items-center space-x-3">
+                    <img id="currentAvatar" src="https://placehold.co/48x48/4F46E5/FFFFFF?text=CU" 
+                         alt="Current Avatar" class="w-12 h-12 rounded-full border-2 border-indigo-500">
+                    <div>
+                        <h3 id="currentName" class="font-bold text-white">Current User</h3>
+                        <p id="currentUsername" class="text-sm text-gray-400">@currentuser</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profile Form -->
+            <form id="profileForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Tên đầy đủ</label>
+                    <input type="text" id="fullName" placeholder="Nhập tên đầy đủ" 
+                           class="w-full px-4 py-3 rounded-lg form-input focus:outline-none">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Username</label>
+                    <input type="text" id="username" placeholder="@username" 
+                           class="w-full px-4 py-3 rounded-lg form-input focus:outline-none">
+                    <p class="text-xs text-gray-500 mt-1">Tự động tạo từ tên nếu để trống</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Email</label>
+                    <input type="email" id="email" placeholder="email@cosmic.net" 
+                           class="w-full px-4 py-3 rounded-lg form-input focus:outline-none">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Bio</label>
+                    <textarea id="bio" placeholder="Mô tả ngắn về bạn..." rows="3"
+                              class="w-full px-4 py-3 rounded-lg form-input focus:outline-none resize-none"></textarea>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex space-x-3 pt-4">
+                    <button type="submit" class="flex-1 btn-primary text-white font-semibold py-3 px-6 rounded-lg">
+                        💾 Lưu thay đổi
+                    </button>
+                    <button type="button" onclick="resetToDefault()" 
+                            class="px-6 py-3 bg-gray-600 hover:bg-gray-500 text-white rounded-lg transition-colors">
+                        🔄 Reset
+                    </button>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="border-t border-gray-700 pt-6 mt-6">
+                    <p class="text-sm text-gray-400 mb-3">Hoặc chọn profile mẫu:</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="useTemplate('explorer')" 
+                                class="p-2 bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 rounded-lg text-sm transition-colors">
+                            🚀 Space Explorer
+                        </button>
+                        <button type="button" onclick="useTemplate('astronaut')" 
+                                class="p-2 bg-purple-600/20 hover:bg-purple-600/30 text-purple-400 rounded-lg text-sm transition-colors">
+                            👨‍🚀 Astronaut
+                        </button>
+                        <button type="button" onclick="useTemplate('scientist')" 
+                                class="p-2 bg-green-600/20 hover:bg-green-600/30 text-green-400 rounded-lg text-sm transition-colors">
+                            🔬 Scientist
+                        </button>
+                        <button type="button" onclick="useTemplate('custom')" 
+                                class="p-2 bg-yellow-600/20 hover:bg-yellow-600/30 text-yellow-400 rounded-lg text-sm transition-colors">
+                            ⚡ Custom
+                        </button>
+                    </div>
+                </div>
+            </form>
+            
+            <!-- Navigation -->
+            <div class="mt-6 pt-6 border-t border-gray-700">
+                <a href="messages.html" class="block text-center text-indigo-400 hover:text-indigo-300 transition-colors">
+                    ← Quay lại Messages
+                </a>
+            </div>
+        </div>
+        
+        <!-- Success Message -->
+        <div id="successMessage" class="hidden mt-4 p-4 bg-green-600/20 border border-green-600/30 rounded-lg text-center">
+            <p class="text-green-400">✅ Profile đã được cập nhật thành công!</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/user-profile.js"></script>
+    <script>
+        // Initialize form with current user data
+        function initializeForm() {
+            const currentUser = window.getCurrentUser();
+            
+            // Update current user preview
+            document.getElementById('currentName').textContent = currentUser.fullName;
+            document.getElementById('currentUsername').textContent = currentUser.username;
+            document.getElementById('currentAvatar').src = currentUser.avatar;
+            
+            // Fill form with current data
+            document.getElementById('fullName').value = currentUser.fullName;
+            document.getElementById('username').value = currentUser.username;
+            document.getElementById('email').value = currentUser.email;
+            document.getElementById('bio').value = currentUser.bio || '';
+        }
+        
+        // Handle form submission
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                fullName: document.getElementById('fullName').value.trim(),
+                username: document.getElementById('username').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                bio: document.getElementById('bio').value.trim()
+            };
+            
+            // Validate required fields
+            if (!formData.fullName) {
+                alert('Vui lòng nhập tên đầy đủ!');
+                return;
+            }
+            
+            // Update profile
+            window.updateUserProfile(formData);
+            
+            // Update preview
+            initializeForm();
+            
+            // Show success message
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.remove('hidden');
+            setTimeout(() => {
+                successMsg.classList.add('hidden');
+            }, 3000);
+            
+            console.log('Profile updated:', formData);
+        });
+        
+        // Reset to default
+        function resetToDefault() {
+            if (confirm('Bạn có chắc chắn muốn reset về mặc định?')) {
+                window.userProfile.logout();
+                initializeForm();
+            }
+        }
+        
+        // Template functions
+        function useTemplate(type) {
+            const templates = {
+                explorer: {
+                    fullName: 'Cosmic Explorer',
+                    username: '@cosmoexplorer',
+                    email: 'explorer@cosmic.net',
+                    bio: 'Khám phá vũ trụ và tìm kiếm sự sống ngoài trái đất 🚀'
+                },
+                astronaut: {
+                    fullName: 'Phi Hành Gia',
+                    username: '@spacetraveler',
+                    email: 'astronaut@cosmic.net',
+                    bio: 'Chuyên gia du hành vũ trụ và nghiên cứu không gian 👨‍🚀'
+                },
+                scientist: {
+                    fullName: 'Nhà Khoa Học',
+                    username: '@spacescientist',
+                    email: 'scientist@cosmic.net',
+                    bio: 'Nghiên cứu thiên văn học và vật lý vũ trụ 🔬'
+                },
+                custom: {
+                    fullName: getUserNameFromSystem() || 'Người dùng Cosmic',
+                    username: '@' + (getUserNameFromSystem() || 'cosmicuser').toLowerCase().replace(/\s+/g, ''),
+                    email: (getUserNameFromSystem() || 'user').toLowerCase().replace(/\s+/g, '.') + '@cosmic.net',
+                    bio: 'Thành viên cộng đồng Cosmic ⚡'
+                }
+            };
+            
+            const template = templates[type];
+            if (template) {
+                document.getElementById('fullName').value = template.fullName;
+                document.getElementById('username').value = template.username;
+                document.getElementById('email').value = template.email;
+                document.getElementById('bio').value = template.bio;
+            }
+        }
+        
+        // Try to get system username
+        function getUserNameFromSystem() {
+            try {
+                const pathName = window.location.pathname;
+                if (pathName.includes('/Users/')) {
+                    const username = pathName.split('/Users/')[1]?.split('/')[0];
+                    if (username && username !== 'Public') {
+                        return username.charAt(0).toUpperCase() + username.slice(1).toLowerCase();
+                    }
+                }
+                return null;
+            } catch (error) {
+                return null;
+            }
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initializeForm);
+    </script>
+</body>
+</html>
