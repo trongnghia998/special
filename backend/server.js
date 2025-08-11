@@ -454,6 +454,57 @@ app.post('/api/users/custom-avatar', authenticateToken, async (req, res) => {
   }
 });
 
+// Get user suggestions for friend discovery
+app.get('/api/users/suggestions', authenticateToken, async (req, res) => {
+  try {
+    const { limit = 10 } = req.query;
+    const currentUser = await User.findById(req.user.userId).select('friends');
+    
+    if (!currentUser) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    // Get list of current friends
+    const friendIds = currentUser.friends || [];
+    
+    // Find users who are not friends with current user
+    const suggestions = await User.find({
+      _id: { 
+        $ne: req.user.userId, // Exclude current user
+        $nin: friendIds // Exclude current friends
+      }
+    })
+    .select('firstName lastName username avatar bio createdAt')
+    .sort({ createdAt: -1 }) // Newest users first
+    .limit(parseInt(limit));
+
+    // Transform the data for frontend
+    const formattedSuggestions = suggestions.map(user => ({
+      id: user._id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      fullName: `${user.firstName} ${user.lastName}`,
+      username: user.username,
+      avatar: user.avatar,
+      bio: user.bio || '',
+      joinedDate: user.createdAt
+    }));
+
+    res.json({
+      success: true,
+      suggestions: formattedSuggestions,
+      totalFound: formattedSuggestions.length
+    });
+  } catch (error) {
+    console.error('User suggestions error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Lỗi khi tải gợi ý kết bạn',
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ 

@@ -218,6 +218,128 @@ router.delete('/:postId', auth, async (req, res) => {
     }
 });
 
+// Get trending posts (most liked/commented recently)
+router.get('/trending', auth, async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        // Get posts from last 7 days
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+
+        const posts = await Post.find({
+            createdAt: { $gte: weekAgo },
+            visibility: 'public'
+        })
+        .populate('author', 'firstName lastName avatar email')
+        .populate('comments.user', 'firstName lastName avatar')
+        .populate('likes.user', 'firstName lastName avatar')
+        .sort({ createdAt: -1 }) // Simple sort by creation date
+        .skip(skip)
+        .limit(limit);
+
+        // Add engagement score and sort in JavaScript
+        const postsWithScore = posts.map(post => {
+            const likesCount = post.likes ? post.likes.length : 0;
+            const commentsCount = post.comments ? post.comments.length : 0;
+            const hoursOld = (Date.now() - post.createdAt) / (1000 * 60 * 60);
+            
+            // Trending score: (likes * 2 + comments * 3) / (hours + 1)
+            const engagementScore = (likesCount * 2 + commentsCount * 3) / (hoursOld + 1);
+            
+            return {
+                ...post.toObject(),
+                engagementScore,
+                likesCount,
+                commentsCount
+            };
+        }).sort((a, b) => b.engagementScore - a.engagementScore);
+
+        res.json({
+            success: true,
+            posts: postsWithScore,
+            totalFound: postsWithScore.length
+        });
+    } catch (error) {
+        console.error('Error fetching trending posts:', error);
+        res.status(500).json({ error: 'Failed to fetch trending posts' });
+    }
+});
+
+// Get trending topics (hashtags)
+router.get('/trending-topics', auth, async (req, res) => {
+    try {
+        const limit = parseInt(req.query.limit) || 10;
+        
+        // Get posts from last 3 days
+        const threeDaysAgo = new Date();
+        threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+
+        const posts = await Post.find({
+            createdAt: { $gte: threeDaysAgo },
+            visibility: 'public',
+            tags: { $exists: true, $ne: [] }
+        }).select('tags content createdAt');
+
+        // Count hashtag occurrences
+        const tagCounts = {};
+        const trendingTopics = [];
+        
+        posts.forEach(post => {
+            // Extract hashtags from content
+            const contentHashtags = (post.content.match(/#\w+/g) || []).map(tag => tag.toLowerCase());
+            const allTags = [...(post.tags || []), ...contentHashtags];
+            
+            allTags.forEach(tag => {
+                const normalizedTag = tag.replace('#', '').toLowerCase();
+                if (normalizedTag.length > 1) { // Ignore single character tags
+                    tagCounts[normalizedTag] = (tagCounts[normalizedTag] || 0) + 1;
+                }
+            });
+        });
+
+        // Convert to array and sort by count
+        const sortedTags = Object.entries(tagCounts)
+            .map(([tag, count]) => ({
+                topic: tag,
+                hashtag: `#${tag}`,
+                postCount: count,
+                category: getCategoryForTag(tag)
+            }))
+            .sort((a, b) => b.postCount - a.postCount)
+            .slice(0, limit);
+
+        // If no trending topics from posts, add some default ones
+        if (sortedTags.length === 0) {
+            const defaultTopics = [
+                { topic: 'socialmedia', hashtag: '#socialmedia', postCount: 0, category: 'Technology' },
+                { topic: 'friendship', hashtag: '#friendship', postCount: 0, category: 'Lifestyle' },
+                { topic: 'photography', hashtag: '#photography', postCount: 0, category: 'Arts' },
+                { topic: 'travel', hashtag: '#travel', postCount: 0, category: 'Lifestyle' },
+                { topic: 'food', hashtag: '#food', postCount: 0, category: 'Lifestyle' }
+            ];
+            
+            res.json({
+                success: true,
+                topics: defaultTopics,
+                totalFound: defaultTopics.length,
+                note: 'Default trending topics (no recent activity found)'
+            });
+        } else {
+            res.json({
+                success: true,
+                topics: sortedTags,
+                totalFound: sortedTags.length
+            });
+        }
+    } catch (error) {
+        console.error('Error fetching trending topics:', error);
+        res.status(500).json({ error: 'Failed to fetch trending topics' });
+    }
+});
+
 // Get single post by ID
 router.get('/:postId', auth, async (req, res) => {
     try {
@@ -241,5 +363,26 @@ router.get('/:postId', auth, async (req, res) => {
         res.status(500).json({ error: 'Failed to fetch post' });
     }
 });
+
+// Helper function to categorize tags
+function getCategoryForTag(tag) {
+    const categories = {
+        'technology': ['tech', 'ai', 'coding', 'programming', 'software', 'app', 'digital'],
+        'lifestyle': ['life', 'daily', 'mood', 'selfie', 'food', 'travel', 'fitness', 'health'],
+        'entertainment': ['music', 'movie', 'game', 'fun', 'party', 'entertainment', 'show'],
+        'business': ['work', 'business', 'career', 'money', 'startup', 'entrepreneur'],
+        'arts': ['art', 'design', 'photography', 'creative', 'drawing', 'painting'],
+        'sports': ['sport', 'football', 'basketball', 'gym', 'workout', 'fitness'],
+        'education': ['study', 'school', 'university', 'learning', 'education', 'book']
+    };
+    
+    for (const [category, keywords] of Object.entries(categories)) {
+        if (keywords.some(keyword => tag.includes(keyword))) {
+            return category.charAt(0).toUpperCase() + category.slice(1);
+        }
+    }
+    
+    return 'General';
+}
 
 module.exports = router;
