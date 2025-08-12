@@ -47,7 +47,7 @@ router.post('/update-location', auth, async (req, res) => {
     
     // Update user's location in database
     const updatedUser = await User.findByIdAndUpdate(
-      req.user.id,
+      req.user._id || req.user.id || req.user.userId,
       { 
         $set: {
           'location': locationUpdate,
@@ -96,7 +96,7 @@ router.post('/update-location', auth, async (req, res) => {
 router.get('/nearby-users', auth, async (req, res) => {
   try {
     const { radius = 5000 } = req.query; // Default 5km radius
-    const currentUser = await User.findById(req.user.id).select('location');
+    const currentUser = await User.findById(req.user._id || req.user.id || req.user.userId).select('location');
     
     if (!currentUser || !currentUser.location || !currentUser.location.coordinates) {
       return res.status(400).json({ error: 'Your location is not available' });
@@ -107,7 +107,7 @@ router.get('/nearby-users', auth, async (req, res) => {
     
     // Find nearby users using simple distance calculation since we don't have GeoJSON format
     const allUsers = await User.find({
-      _id: { $ne: req.user.id },
+      _id: { $ne: req.user._id || req.user.id || req.user.userId },
       'location.coordinates.latitude': { $exists: true },
       'location.coordinates.longitude': { $exists: true }
     }).select('username firstName lastName avatar location createdAt').limit(50);
@@ -166,7 +166,7 @@ router.get('/location-history', auth, async (req, res) => {
   try {
     const { limit = 50 } = req.query;
     
-    const user = await User.findById(req.user.id).select('locationHistory');
+    const user = await User.findById(req.user._id || req.user.id || req.user.userId).select('locationHistory');
     
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
@@ -194,7 +194,7 @@ router.get('/location-history', auth, async (req, res) => {
 router.delete('/location', auth, async (req, res) => {
   try {
     const updatedUser = await User.findByIdAndUpdate(
-      req.user.id,
+      req.user._id || req.user.id || req.user.userId,
       { 
         $unset: { 
           location: 1, 
